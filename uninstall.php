@@ -1,56 +1,56 @@
 <?php
-
 /**
- * Trigger this file on Plugin uninstall
- * 
+ * Runs when the plugin is deleted. Removes what the plugin imported and its settings.
+ * Items added by hand (no Untappd ID) stay in the database.
+ *
  * @package NRDUntappdImporter
  */
 
-if (defined('WP_UNINSTALL_PLUGIN')) {
+defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
-  $custom_post_types = get_option('nrd_untappd_importer_menu') ?: array();
+( function () {
+	$menus = (array) get_option( 'nrd_untappd_importer_menu', array() );
 
-  if (count($custom_post_types) > 0) {
-    // Delete all posts
-    foreach ($custom_post_types as $post_type) {
-      $posts = get_posts([
-        'post_type' => $post_type['post_type'],
-        'numberposts' => -1,
-        'post_status' => 'any'
-      ]);
+	foreach ( $menus as $menu ) {
+		if ( empty( $menu['post_type'] ) ) {
+			continue;
+		}
+		$type     = (string) $menu['post_type'];
+		$taxonomy = ( isset( $menu['singular_name'] ) ? $menu['singular_name'] : '' ) . '_category';
+		$ids      = get_posts(
+			array(
+				'post_type'   => $type,
+				'post_status' => array( 'publish', 'future', 'draft', 'pending', 'private', 'trash', 'auto-draft' ),
+				'numberposts' => -1,
+				'fields'      => 'ids',
+			)
+		);
+		foreach ( $ids as $id ) {
+			if ( '' !== (string) get_post_meta( $id, 'untappd_item_id', true ) ) {
+				wp_delete_post( $id, true );
+			} else {
+				delete_post_meta( $id, '_nrd_untappd_hidden' );
+			}
+		}
 
-      foreach ($posts as $post) {
-        wp_delete_post($post->ID, true);
-      }
+		// The plugin is not loaded here, so the categories must be registered to be removed.
+		register_taxonomy( $taxonomy, array( $type ), array( 'hierarchical' => true ) );
+		$terms = get_terms(
+			array(
+				'taxonomy'   => $taxonomy,
+				'hide_empty' => false,
+			)
+		);
+		foreach ( is_array( $terms ) ? $terms : array() as $term ) {
+			$used = get_objects_in_term( $term->term_id, $taxonomy );
+			if ( is_array( $used ) && ! $used ) {
+				wp_delete_term( $term->term_id, $taxonomy );
+			}
+		}
+	}//end foreach
 
-      // Delete all terms of associated taxonomies
-      $taxonomies = get_object_taxonomies($post_type['post_type']);
-      foreach ($taxonomies as $taxonomy) {
-        $terms = get_terms(
-          array(
-            'taxonomy' => $taxonomy,
-            'hide_empty' => false,
-          )
-        );
-
-        if (!is_wp_error($terms)) {
-          foreach ($terms as $term) {
-            wp_delete_term($term->term_id, $taxonomy);
-          }
-        }
-      }
-    }
-  }
-
-  $options = [
-    'nrd_untappd_importer_schedule',
-    'nrd_untappd_importer_api_creds',
-    'nrd_untappd_importer_untappd_menu',
-    'nrd_untappd_importer_menu',
-    'nrd_untappd_importer'
-  ];
-
-  foreach ($options as $option) {
-    delete_option($option);
-  }
-}
+	foreach ( array( '', '_menu', '_api_creds', '_untappd_menu', '_schedule', '_status', '_history', '_lock', '_notify', '_connection', '_version' ) as $suffix ) {
+		delete_option( 'nrd_untappd_importer' . $suffix );
+	}
+	wp_clear_scheduled_hook( 'nrd_untappd_importer_sync' );
+} )();
