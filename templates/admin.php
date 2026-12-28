@@ -77,7 +77,7 @@ defined( 'ABSPATH' ) || exit;
 			esc_html( $last['message'] )
 		);
 		if ( 'held' === $last['result'] ) {
-			echo '<p>' . esc_html__( 'If the menu in Untappd really changed this much, apply the change. If not, fix it in Untappd and sync again.', 'NRDUntappedImporter' ) . '</p><p>';
+			echo '<p>' . esc_html__( 'If the menu in Untappd really changed this much, apply the change. If not, fix it in Untappd and sync again.', 'NRDUntappedImporter' ) . '</p><div class="nrd-actions">';
 			$button(
 				'confirm_sync',
 				__( 'Apply this change', 'NRDUntappedImporter' ),
@@ -88,7 +88,7 @@ defined( 'ABSPATH' ) || exit;
 				),
 				__( 'Take these items off the website?', 'NRDUntappedImporter' )
 			);
-			echo '</p>';
+			echo '</div>';
 		}
 		echo '</div>';
 	}//end foreach
@@ -117,7 +117,7 @@ defined( 'ABSPATH' ) || exit;
 				);
 			}
 		}
-		echo '</ul></details><p>';
+		echo '</ul></details><div class="nrd-actions">';
 		$button(
 			'cleanup_duplicates',
 			/* translators: %d: number of copies. */
@@ -126,7 +126,7 @@ defined( 'ABSPATH' ) || exit;
 			array(),
 			__( 'Move the extra copies to the Trash? WordPress empties the Trash after a while.', 'NRDUntappedImporter' )
 		);
-		echo '</p></div>';
+		echo '</div></div>';
 	}//end if
 
 	// Status.
@@ -165,10 +165,10 @@ defined( 'ABSPATH' ) || exit;
 			echo '<br>' . esc_html( $connection['message'] );
 		}
 	}
-	echo '</dd></dl><p class="nrd-actions">';
+	echo '</dd></dl><div class="nrd-actions">';
 	$button( 'sync_all', __( 'Sync now', 'NRDUntappedImporter' ), 'button button-primary' );
 	$button( 'test_connection', __( 'Check connection', 'NRDUntappedImporter' ) );
-	echo '</p></div>';
+	echo '</div></div>';
 
 	// Menus.
 	echo '<h2>' . esc_html__( 'Menus', 'NRDUntappedImporter' ) . '</h2>';
@@ -200,7 +200,7 @@ defined( 'ABSPATH' ) || exit;
 			/* translators: 1: items shown, 2: items not shown. */
 			printf( '<td data-label="%s">%s</td>', esc_attr__( 'Items', 'NRDUntappedImporter' ), esc_html( sprintf( __( '%1$d shown, %2$d not shown', 'NRDUntappedImporter' ), $shown, $off ) ) );
 			printf(
-				'<td data-label="%s">%s</td><td data-label="%s" class="nrd-actions">',
+				'<td data-label="%s">%s</td><td data-label="%s"><div class="nrd-actions">',
 				esc_attr__( 'Last sync', 'NRDUntappedImporter' ),
 				$last ? esc_html( $words[ $last['result'] ] . ' · ' . $when( $last['time'] ) ) : esc_html__( 'Not yet', 'NRDUntappedImporter' ),
 				esc_attr__( 'Actions', 'NRDUntappedImporter' )
@@ -213,7 +213,7 @@ defined( 'ABSPATH' ) || exit;
 				esc_html__( 'Rename', 'NRDUntappedImporter' )
 			);
 			$button( 'remove_menu', __( 'Remove', 'NRDUntappedImporter' ), 'button button-link-delete', array( 'menu_id' => $id ), __( 'Stop syncing this menu? Its items are not deleted.', 'NRDUntappedImporter' ) );
-			echo '</td></tr>';
+			echo '</div></td></tr>';
 		}//end foreach
 		echo '</tbody></table>';
 	}//end if
@@ -254,9 +254,9 @@ defined( 'ABSPATH' ) || exit;
 				: __( 'Get the list from Untappd to choose a menu.', 'NRDUntappedImporter' )
 		) . '</p>';
 	}//end if
-	echo '<p>';
+	echo '<div class="nrd-actions">';
 	$button( 'get_menus', __( 'Get menu list from Untappd', 'NRDUntappedImporter' ) );
-	echo '</p></div>';
+	echo '</div></div>';
 
 	// History.
 	echo '<h2>' . esc_html__( 'History', 'NRDUntappedImporter' ) . '</h2>';
