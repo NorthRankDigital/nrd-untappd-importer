@@ -55,7 +55,7 @@ add_filter(
 			'url'  => $url,
 			'args' => $args,
 		);
-		$during = $GLOBALS['nrd_fake']['during'];
+		$during                            = $GLOBALS['nrd_fake']['during'];
 		if ( $during ) {
 			$GLOBALS['nrd_fake']['during'] = null;
 			$during();

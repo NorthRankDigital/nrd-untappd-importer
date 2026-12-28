@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<ruleset name="nrd-untappd-importer">
+	<description>WordPress coding standards for this plugin's own code.</description>
+	<file>nrd-untappd-importer.php</file>
+	<file>uninstall.php</file>
+	<file>inc</file>
+	<file>templates</file>
+	<file>tests</file>
+	<arg name="extensions" value="php"/>
+	<arg value="ps"/>
+	<config name="minimum_wp_version" value="6.5"/>
+	<config name="testVersion" value="7.4-"/>
+	<rule ref="WordPress"/>
+	<rule ref="PHPCompatibilityWP"/>
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array"><element value="NRDUntappedImporter"/></property>
+		</properties>
+	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array"><element value="nrd"/><element value="NRD"/></property>
+		</properties>
+	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals.ShortPrefixPassed"><severity>0</severity></rule>
+	<!-- Classes are loaded by Composer (PSR-4), so files are named after the class. -->
+	<rule ref="WordPress.Files.FileName"><severity>0</severity></rule>
+	<!-- Test scripts run in a throwaway site only. -->
+	<rule ref="WordPress.Security.EscapeOutput"><exclude-pattern>tests/*</exclude-pattern></rule>
+	<rule ref="WordPress.WP.AlternativeFunctions"><exclude-pattern>tests/*</exclude-pattern></rule>
+	<rule ref="WordPress.DB"><exclude-pattern>tests/*</exclude-pattern></rule>
+	<rule ref="Squiz.Commenting"><exclude-pattern>tests/*</exclude-pattern></rule>
+	<rule ref="Generic.Commenting"><exclude-pattern>tests/*</exclude-pattern></rule>
+</ruleset>

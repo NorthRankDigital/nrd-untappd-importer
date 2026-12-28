@@ -2,37 +2,52 @@
 
 ## Description
 
-The Untappd Menu Importer is a WordPress plugin designed to seamlessly integrate your Untappd business account with your WordPress site. This plugin imports menu items from Untappd and creates corresponding custom post types on your WordPress site. It offers flexible scheduling options, allowing you to automatically import menu items on an hourly, twice daily, daily, or weekly basis. 
-
-## Features
-
-- **Easy Integration**: Connect your Untappd business account with your WordPress site in just a few steps.
-- **Custom Post Types**: Automatically create and manage custom post types for your Untappd menu items.
-- **Flexible Scheduling**: Choose from hourly, twice daily, daily, or weekly import schedules to keep your menu items up-to-date.
-- **Custom Fields**: Each menu item is imported with detailed information such as name, description, style, and ABV.
-- **Admin Settings**: Easily configure your Untappd API credentials and import settings from the WordPress admin panel.
-- **Automated Imports**: Set it and forget it with scheduled imports that ensure your WordPress site always has the latest menu items.
+The Untappd Menu Importer is a WordPress plugin designed to seamlessly integrate your Untappd business account with your WordPress site. This plugin imports menu items from Untappd and creates corresponding custom post types on your WordPress site. It can sync hourly, twice daily, daily, weekly, or only when you ask.
 
 ## Disclaimer
 - **Does not have shortcodes**
-- **Only creates custom post types**
+- **Only creates custom post types** (your theme or page builder shows them)
 
 ## Installation
 
-1. Download the plugin and upload it to your `/wp-content/plugins/` directory.
-2. Activate the plugin through the 'Plugins' menu in WordPress.
-3. Navigate to the plugin settings in the WordPress admin to configure your Untappd API credentials and import settings.
+1. Upload the plugin to `/wp-content/plugins/nrd-untappd-importer/` (the folder name matters).
+2. Activate it on the Plugins screen.
+3. Open **Untappd Import** in the admin menu.
 
 ## Usage
 
-- Configure your Untappd API credentials in the plugin settings.
-- Create custom post types in the menu manager.
-- Select the import schedule that suits your needs.
-- The plugin will automatically import menu items and create custom post types based on your schedule.
+Everything is on the **Untappd Import** screen.
+
+1. Under **Settings**, enter your Untappd email and read-only API key, choose how often to sync, and save.
+2. Press **Get menu list from Untappd**, then add a menu and give its items a name (one and several).
+3. Press **Sync now**.
+
+What a sync does:
+
+- Items on the Untappd menu are created or updated and published. Published means shown on your website.
+- Imported items that left the menu become drafts. When they return, the same item is published again.
+- Items you added by hand (no Untappd Item ID) are never changed. Typing an Untappd Item ID into an item hands it to the importer.
+- **Hide from website** (in the box beside an item) keeps it a draft whatever Untappd says. Moving an imported item to the Trash does not: the next sync creates it again.
+- If Untappd answers with an error or only part of a menu, nothing is taken down and you see a warning.
+- If a sync would remove most of a menu, it waits until you press **Apply this change**.
+
+The settings can also email the site admin when scheduled syncs keep failing.
+
+Scheduled syncs use WordPress cron, which runs when someone visits the site.
+
+Deleting the plugin removes the imported items and the settings. Items added by hand stay in the database.
+
+## Updates
+
+The plugin updates itself from the `main` branch of this repository. While you test a beta, leave automatic updates off for this plugin.
+
+## Developing
+
+`tests/run.sh` runs the tests in a throwaway WordPress with Docker and a fake Untappd API. `phpcs.xml.dist` holds the coding standard (WordPress and PHPCompatibilityWP).
 
 ## Requirements
 
-- A WordPress site running version 6.5.5 or higher.
+- WordPress 6.5.5 or higher, PHP 7.4 or higher.
 - An Untappd business account with API access.
 
 ## Support
@@ -42,7 +57,3 @@ For any issues or questions, please open an issue on the [GitHub repository](htt
 ## License
 
 This plugin is open-source software licensed under the [GNU General Public License v2.0](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html).
-
----
-
-Ensure your WordPress site always showcases your latest Untappd menu items with the Untappd Menu Importer plugin. Automate the process and keep your site up-to-date effortlessly!

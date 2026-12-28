@@ -15,6 +15,7 @@ $GLOBALS['nrd_results'] = array(
 $GLOBALS['nrd_errors']  = array();
 $GLOBALS['nrd_mail']    = array();
 
+// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- collects warnings for the tests.
 set_error_handler(
 	function ( $no, $message, $file, $line ) {
 		if ( false !== strpos( $file, 'nrd-untappd-importer' ) && false === strpos( $file, 'plugin-update-checker' ) ) {
@@ -131,7 +132,7 @@ function nrd_request( $hook, array $post ) {
 	add_filter( 'wp_doing_ajax', '__return_true' );
 	add_filter( 'wp_die_ajax_handler', $die );
 	add_filter( 'wp_die_handler', $die );
-	add_filter( 'wp_redirect', $redirect );
+	add_filter( 'wp_redirect', $redirect, -1000 );
 	ob_start();
 	try {
 		do_action( $hook );
@@ -144,7 +145,7 @@ function nrd_request( $hook, array $post ) {
 		remove_filter( 'wp_doing_ajax', '__return_true' );
 		remove_filter( 'wp_die_ajax_handler', $die );
 		remove_filter( 'wp_die_handler', $die );
-		remove_filter( 'wp_redirect', $redirect );
+		remove_filter( 'wp_redirect', $redirect, -1000 );
 	}
 }
 
@@ -198,11 +199,19 @@ nrd_test(
 );
 
 $broken = array(
-	'3 a menu with an empty section list keeps the items' => array( 'menu' => array( 'id' => 111, 'sections' => array() ) ),
+	'3 a menu with an empty section list keeps the items' => array(
+		'menu' => array(
+			'id'       => 111,
+			'sections' => array(),
+		),
+	),
 	'3 a menu with no items keeps the items'              => nrd_fake_menu( 111, array() ),
 	'3 an answer without a menu keeps the items'          => array( 'something' => 'else' ),
 	'3 a menu without sections keeps the items'           => array( 'menu' => array( 'id' => 111 ) ),
-	'3 a server error with a JSON body keeps the items'   => array( '__code' => 500, '__body' => '{"message":"down"}' ),
+	'3 a server error with a JSON body keeps the items'   => array(
+		'__code' => 500,
+		'__body' => '{"message":"down"}',
+	),
 	'3 a cut-off answer keeps the items'                  => array( '__body' => '{"menu":{"id":111,"sec' ),
 	'3 an empty body keeps the items'                     => array( '__body' => '' ),
 	'3 a plain-text error field keeps the items'          => array( 'error' => 'Nope' ),
@@ -281,7 +290,13 @@ nrd_test(
 			}
 		}
 		foreach ( $hooks as $hook ) {
-			nrd_request( $hook, array( 'item_id' => '111', 'menu_id' => '111' ) );
+			nrd_request(
+				$hook,
+				array(
+					'item_id' => '111',
+					'menu_id' => '111',
+				)
+			);
 		}
 		wp_set_current_user( 0 );
 		nrd_check( ! $GLOBALS['nrd_fake']['requests'], count( $GLOBALS['nrd_fake']['requests'] ) . ' API requests made for a subscriber' );
@@ -299,9 +314,21 @@ nrd_test(
 		nrd_request( 'admin_post_nrd_untappd_sync_menu', array( 'menu_id' => '111' ) );
 		nrd_check( ! $GLOBALS['nrd_fake']['requests'], 'ran without a nonce' );
 		$nonce = wp_create_nonce( 'nrd_untappd_sync_menu' );
-		nrd_request( 'admin_post_nrd_untappd_sync_menu', array( 'menu_id' => '999', '_wpnonce' => $nonce ) );
+		nrd_request(
+			'admin_post_nrd_untappd_sync_menu',
+			array(
+				'menu_id'  => '999',
+				'_wpnonce' => $nonce,
+			)
+		);
 		nrd_check( ! $GLOBALS['nrd_fake']['requests'], 'asked Untappd for a menu that is not set up' );
-		nrd_request( 'admin_post_nrd_untappd_sync_menu', array( 'menu_id' => '111', '_wpnonce' => $nonce ) );
+		nrd_request(
+			'admin_post_nrd_untappd_sync_menu',
+			array(
+				'menu_id'  => '111',
+				'_wpnonce' => $nonce,
+			)
+		);
 		wp_set_current_user( 0 );
 		nrd_check( 1 === nrd_shown( 111 ), 'the real request did not sync' );
 	}
@@ -345,9 +372,32 @@ nrd_test(
 nrd_test(
 	'7 missing fields cause no PHP errors',
 	function () {
-		nrd_menu( 111, array( array( 'id' => 1, 'name' => 'Bare' ) ) );
+		nrd_menu(
+			111,
+			array(
+				array(
+					'id'   => 1,
+					'name' => 'Bare',
+				),
+			)
+		);
 		nrd_sync();
-		$GLOBALS['nrd_fake']['menus'][222] = array( 'menu' => array( 'id' => 222, 'sections' => array( array( 'items' => array( array( 'id' => 2, 'name' => 'No section name' ) ) ), array( 'name' => 'Empty' ) ) ) );
+		$GLOBALS['nrd_fake']['menus'][222] = array(
+			'menu' => array(
+				'id'       => 222,
+				'sections' => array(
+					array(
+						'items' => array(
+							array(
+								'id'   => 2,
+								'name' => 'No section name',
+							),
+						),
+					),
+					array( 'name' => 'Empty' ),
+				),
+			),
+		);
 		nrd_sync();
 		nrd_check( ! $GLOBALS['nrd_errors'], 'PHP errors: ' . implode( '; ', array_slice( $GLOBALS['nrd_errors'], 0, 2 ) ) );
 		nrd_check( 1 === nrd_shown( 111 ) && 1 === nrd_shown( 222 ), 'items not imported' );
@@ -436,7 +486,12 @@ nrd_test(
 			'post_ID'                => (string) $id,
 			'nrd_untappd_hidden'     => '1',
 		);
-		wp_update_post( array( 'ID' => $id, 'post_status' => 'publish' ) );
+		wp_update_post(
+			array(
+				'ID'          => $id,
+				'post_status' => 'publish',
+			)
+		);
 		$_POST = array();
 		nrd_check( 'draft' === get_post_status( $id ), 'hidden item is still shown' );
 		nrd_sync();
@@ -446,7 +501,12 @@ nrd_test(
 		nrd_sync();
 		nrd_check( 'draft' === get_post_status( $id ), 'a sync showed the hidden item' );
 		wp_publish_post( $id );
-		wp_update_post( array( 'ID' => $id, 'post_status' => 'publish' ) );
+		wp_update_post(
+			array(
+				'ID'          => $id,
+				'post_status' => 'publish',
+			)
+		);
 		nrd_check( 'draft' === get_post_status( $id ), 'publishing overrode "hide"' );
 		$_POST = array(
 			'nrd_untappd_item_nonce' => wp_create_nonce( 'nrd_untappd_item' ),

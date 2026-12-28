@@ -1,0 +1,4 @@
+# Left out of the zip GitHub builds, and so out of the plugin on a website.
+/tests export-ignore
+/phpcs.xml.dist export-ignore
+/.gitattributes export-ignore
