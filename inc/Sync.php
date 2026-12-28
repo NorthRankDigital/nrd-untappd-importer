@@ -101,7 +101,7 @@ class Sync {
 		if ( is_wp_error( $answer ) ) {
 			return array(
 				'result'  => 'failed',
-				'message' => $answer->get_error_message() . ' ' . __( 'The menu on your website was left as it is.', 'NRDUntappedImporter' ),
+				'message' => rtrim( $answer->get_error_message(), '. ' ) . '. ' . __( 'The menu on your website was left as it is.', 'NRDUntappedImporter' ),
 			);
 		}
 		$items   = $answer['items'];
@@ -379,7 +379,7 @@ class Sync {
 		}//end try
 		if ( $moved ) {
 			/* translators: %d: number of copies. */
-			self::history( '', 'manual', 'ok', sprintf( __( '%d extra copies moved to the Trash.', 'NRDUntappedImporter' ), $moved ) );
+			self::history( '', 'manual', 'ok', sprintf( _n( '%d extra copy moved to the Trash.', '%d extra copies moved to the Trash.', $moved, 'NRDUntappedImporter' ), $moved ) );
 		}
 		return $moved;
 	}

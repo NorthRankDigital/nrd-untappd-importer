@@ -282,6 +282,6 @@ class Admin {
 			return array( 'warning', __( 'A sync is running. Try again in a few minutes.', 'NRDUntappedImporter' ) );
 		}
 		/* translators: %d: number of copies. */
-		return array( 'success', sprintf( __( '%d extra copies moved to the Trash.', 'NRDUntappedImporter' ), $moved ) );
+		return array( 'success', sprintf( _n( '%d extra copy moved to the Trash.', '%d extra copies moved to the Trash.', $moved, 'NRDUntappedImporter' ), $moved ) );
 	}
 }
