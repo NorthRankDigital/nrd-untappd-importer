@@ -248,7 +248,11 @@ defined( 'ABSPATH' ) || exit;
 		}
 		echo '<p><button type="submit" class="button">' . esc_html( $edit ? __( 'Save names', 'NRDUntappedImporter' ) : __( 'Add menu', 'NRDUntappedImporter' ) ) . '</button></p></form>';
 	} else {
-		echo '<p>' . esc_html__( 'Get the list from Untappd to choose a menu.', 'NRDUntappedImporter' ) . '</p>';
+		echo '<p>' . esc_html(
+			$listed
+				? __( 'Every menu in the list is set up. If you made a new one in Untappd, get the list again.', 'NRDUntappedImporter' )
+				: __( 'Get the list from Untappd to choose a menu.', 'NRDUntappedImporter' )
+		) . '</p>';
 	}//end if
 	echo '<p>';
 	$button( 'get_menus', __( 'Get menu list from Untappd', 'NRDUntappedImporter' ) );

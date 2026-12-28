@@ -5,8 +5,7 @@
 .nrd-untappd dt { font-weight: 600; }
 .nrd-untappd dd { margin: 0; }
 .nrd-untappd .nrd-inline { display: inline-block; margin: 0; }
-.nrd-untappd p.nrd-actions,
-.nrd-untappd td.nrd-actions > * { margin-right: 0.35rem; }
+.nrd-untappd .nrd-actions > * { margin-right: 0.35rem; vertical-align: middle; }
 .nrd-untappd .nrd-history { background: #fff; border: 1px solid #c3c4c7; margin: 0; }
 .nrd-untappd .nrd-history li { margin: 0; padding: 0.5rem 0.75rem; border-left: 4px solid #00a32a; border-bottom: 1px solid #f0f0f1; }
 .nrd-untappd .nrd-history .nrd-warning,
@@ -24,7 +23,7 @@
 	.nrd-untappd .nrd-stack td { display: block; width: auto; }
 	.nrd-untappd .nrd-stack tr { border-bottom: 1px solid #c3c4c7; padding: 0.4rem 0; }
 	.nrd-untappd .nrd-stack td::before { content: attr(data-label); display: block; font-weight: 600; }
-	.nrd-untappd td.nrd-actions > * { margin-bottom: 0.35rem; }
+	.nrd-untappd .nrd-actions > * { margin-bottom: 0.35rem; }
 	.nrd-untappd input.regular-text,
 	.nrd-untappd select { max-width: 100%; width: 100%; box-sizing: border-box; }
 }
